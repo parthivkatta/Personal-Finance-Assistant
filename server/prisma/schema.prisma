@@ -1,0 +1,40 @@
+// prisma/schema.prisma
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ---- ADD THE CODE BELOW ----
+
+// Defines the User table
+model User {
+  id        Int      @id @default(autoincrement()) // Primary Key
+  email     String   @unique // Each user must have a unique email
+  username  String   @unique // Each user must have a unique username
+  password  String
+  createdAt DateTime @default(now()) // Automatically set on creation
+
+  // This defines the one-to-many relationship
+  // A User can have many Transactions
+  transactions Transaction[]
+}
+
+// Defines the Transaction table
+model Transaction {
+  id          Int      @id @default(autoincrement()) // Primary Key
+  amount      Float
+  description String
+  type        String // Will be 'income' or 'expense'
+  category    String
+  date        DateTime
+  createdAt   DateTime @default(now()) // Automatically set on creation
+
+  // This sets up the relation to the User model
+  userId Int
+  user   User @relation(fields: [userId], references: [id])
+}
